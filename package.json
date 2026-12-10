@@ -1,0 +1,11 @@
+{
+  "name": "v-unison",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "«В унисон» — PWA-календарь женского цикла с Firebase, офлайн-режимом и Excel.",
+  "scripts": {
+    "start": "npx serve . -l 4173",
+    "test": "node tests/cycle.test.js"
+  }
+}
