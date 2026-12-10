@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>В унисон — женский календарь цикла, настроения и близости</title>
+    <meta
+      name="description"
+      content="«В унисон» — нежный женский календарь для отслеживания цикла, овуляции, настроения, заметок и половой жизни. Синхронизация между устройствами, офлайн-режим и экспорт в Excel."
+    />
+    <meta name="theme-color" content="#fbf5f2" />
+    <meta name="color-scheme" content="light" />
+    <meta name="application-name" content="В унисон" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- PWA: Android / Chrome -->
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+
+    <!-- PWA: iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="default"
+    />
+    <meta name="apple-mobile-web-app-title" content="В унисон" />
+    <meta name="apple-touch-fullscreen" content="yes" />
+
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body data-screen="splash">
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+        <path d="M8 3v4M16 3v4M3 10h18"></path>
+        <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"></path>
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+        <circle cx="9" cy="6" r="2"></circle>
+        <circle cx="15" cy="12" r="2"></circle>
+        <circle cx="8" cy="18" r="2"></circle>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4M7 9l5-5 5 5M5 21h14"></path>
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path d="M19 12H5M11 18l-6-6 6-6"></path>
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path d="m9 18 6-6-6-6"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 4.5 4.5L19 7"></path>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path
+          d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
+        ></path>
+      </symbol>
+      <symbol id="i-note" viewBox="0 0 24 24">
+        <path d="M6 3h9l5 5v13H6z"></path>
+        <path d="M14 3v6h6M9 13h6M9 17h4"></path>
+      </symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24">
+        <path
+          d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"
+        ></path>
+        <path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"></path>
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="3"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path>
+      </symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"></path>
+        <path d="M15 8l4 4-4 4M9 12h10"></path>
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9 7V5h6v2M6 7l1 14h10l1-14M10 11v6M14 11v6"></path>
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3Z"></path>
+        <path d="m8.5 12 2.3 2.3 4.7-4.6"></path>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"></path>
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14"></path>
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24">
+        <path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.9A10.6 10.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.1 3M6.1 6.8A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.4 0 2.7-.4 3.8-.9"></path>
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <path d="M12 15V3M8 7l4-4 4 4"></path>
+        <path d="M6 10H4v11h16V10h-2"></path>
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 11v5M12 8h.01"></path>
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 7v5l3 2"></path>
+      </symbol>
+    </svg>
+
+    <div class="ambient" aria-hidden="true">
+      <span class="ambient__blob ambient__blob--rose"></span>
+      <span class="ambient__blob ambient__blob--mint"></span>
+      <span class="ambient__blob ambient__blob--lilac"></span>
+    </div>
+
+    <!-- Заставка -->
+    <div id="splash" class="splash">
+      <div class="splash__mark">
+        <img src="./icon.png" alt="" width="88" height="88" />
+      </div>
+      <p class="splash__brand">В унисон</p>
+      <p class="splash__tagline">Ваш ритм. Ваши чувства.</p>
+      <div class="splash__loader" aria-hidden="true"><span></span></div>
+    </div>
+
+    <!-- Если Firebase не настроен -->
+    <section id="configScreen" class="screen-center" hidden>
+      <div class="config-card">
+        <a class="brand brand--large" href="./" aria-label="В унисон">
+          <img class="brand__icon" src="./icon.png" alt="" width="46" height="46" />
+          <span class="brand__name">В унисон</span>
+        </a>
+        <p class="eyebrow">Почти готово</p>
+        <h1>Подключите Firebase</h1>
+        <p class="config-card__lead">
+          Приложение уже собрано, но для входа и синхронизации нужны ключи
+          вашего проекта Firebase.
+        </p>
+        <ol class="config-steps">
+          <li>Создайте проект в Firebase Console.</li>
+          <li>Включите Authentication → Email/Password.</li>
+          <li>Создайте Realtime Database и примените правила.</li>
+          <li>
+            Скопируйте конфигурацию веб-приложения в
+            <code>js/firebase-config.js</code>.
+          </li>
+        </ol>
+        <p id="configError" class="form-message" role="alert" hidden></p>
+        <button id="configReloadBtn" class="btn btn--primary btn--block" type="button">
+          Проверить снова
+        </button>
+        <p class="config-card__hint">
+          Пошаговая инструкция — в файле
+          <a href="./README.md" target="_blank" rel="noopener">README.md</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Вход и регистрация -->
+    <section id="authScreen" class="auth-screen" hidden>
+      <div class="auth-shell">
+        <aside class="auth-story">
+          <a class="brand" href="./" aria-label="В унисон">
+            <img class="brand__icon" src="./icon.png" alt="" width="38" height="38" />
+            <span class="brand__name">В унисон</span>
+          </a>
+          <div class="auth-story__content">
+            <p class="eyebrow">Женский календарь</p>
+            <h1>Жить в своём ритме.<br /><em>В унисон</em> с собой.</h1>
+            <p class="auth-story__lead">
+              Мягкий способ замечать цикл, настроение и близость — без
+              осуждения, спешки и лишней математики.
+            </p>
+            <ul class="feature-list">
+              <li>
+                <span class="feature-list__icon"
+                  ><svg class="icon"><use href="#i-calendar"></use></svg
+                ></span>
+                <span>Фазы цикла, фертильное окно и прогноз</span>
+              </li>
+              <li>
+                <span class="feature-list__icon"
+                  ><svg class="icon"><use href="#i-heart"></use></svg
+                ></span>
+                <span>Дневник близости и самочувствия</span>
+              </li>
+              <li>
+                <span class="feature-list__icon"
+                  ><svg class="icon"><use href="#i-shield"></use></svg
+                ></span>
+                <span>Синхронизация, офлайн-режим и Excel</span>
+              </li>
+            </ul>
+          </div>
+          <p class="auth-story__quote">
+            «Не нужно быть идеальной. Достаточно быть внимательной к себе».
+          </p>
+        </aside>
+
+        <div class="auth-panel">
+          <div class="auth-card">
+            <div class="auth-card__mobile-brand">
+              <img src="./icon.png" alt="" width="54" height="54" />
+              <span>В унисон</span>
+            </div>
+            <p class="eyebrow" id="authEyebrow">Личный кабинет</p>
+            <h2 id="authTitle">С возвращением</h2>
+            <p class="auth-card__subtitle" id="authSubtitle">
+              Войдите, чтобы вернуться к своему календарю.
+            </p>
+
+            <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+              <button
+                class="auth-tab is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-auth-mode="login"
+              >
+                Вход
+              </button>
+              <button
+                class="auth-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-auth-mode="register"
+              >
+                Регистрация
+              </button>
+            </div>
+
+            <form id="authForm" class="auth-form" novalidate>
+              <div class="field">
+                <label for="loginInput">Логин</label>
+                <div class="input-wrap input-wrap--prefix">
+                  <span class="input-prefix">@</span>
+                  <input
+                    id="loginInput"
+                    name="login"
+                    type="text"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="anna"
+                    minlength="3"
+                    maxlength="24"
+                    required
+                  />
+                </div>
+                <p class="field__hint">
+                  Только латинские буквы, цифры и «_». Настоящая почта не нужна.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="passwordInput">Пароль</label>
+                <div class="input-wrap input-wrap--action">
+                  <input
+                    id="passwordInput"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Минимум 6 символов"
+                    minlength="6"
+                    required
+                  />
+                  <button
+                    class="input-action"
+                    id="togglePassword"
+                    type="button"
+                    aria-label="Показать пароль"
+                    aria-pressed="false"
+                  >
+                    <svg class="icon"><use href="#i-eye"></use></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field" id="confirmPasswordField" hidden>
+                <label for="confirmPasswordInput">Повторите пароль</label>
+                <input
+                  id="confirmPasswordInput"
+                  name="confirmPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Ещё раз"
+                  minlength="6"
+                />
+              </div>
+
+              <p id="authError" class="form-message" role="alert" hidden></p>
+
+              <button
+                id="authSubmit"
+                class="btn btn--primary btn--block auth-submit"
+                type="submit"
+              >
+                Войти
+              </button>
+            </form>
+
+            <p class="auth-note">
+              Логин — это псевдоним внутри приложения. Мы не запрашиваем
+              настоящий email и не отправляем письма.
+            </p>
+
+            <button class="text-button auth-install" id="authInstallBtn" type="button">
+              <svg class="icon"><use href="#i-download"></use></svg>
+              Установить приложение
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Основное приложение -->
+    <div id="appScreen" class="app-shell" hidden>
+      <header class="topbar">
+        <div class="topbar__inner">
+          <a class="brand" href="./" aria-label="В унисон — на главный экран">
+            <img class="brand__icon" src="./icon.png" alt="" width="38" height="38" />
+            <span class="brand__name">В унисон</span>
+          </a>
+          <div class="topbar__actions">
+            <span
+              id="syncChip"
+              class="sync-chip is-connecting"
+              title="Подключение к Firebase"
+            >
+              <span class="sync-chip__dot" aria-hidden="true"></span>
+              <span id="syncLabel" class="sync-chip__label">Подключение</span>
+            </span>
+            <button
+              id="headerInstallBtn"
+              class="icon-button"
+              type="button"
+              aria-label="Установить приложение"
+              title="Установить приложение"
+            >
+              <svg class="icon"><use href="#i-download"></use></svg>
+            </button>
+            <span class="user-chip" id="userChip" title="Ваш логин">
+              <span class="avatar" id="headerAvatar">?</span>
+              <span class="user-chip__login" id="headerLogin">@—</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <!-- КАЛЕНДАРЬ -->
+        <section id="view-calendar" class="view view--calendar is-active">
+          <div class="view-heading">
+            <p class="eyebrow" id="calendarGreeting">Добрый день</p>
+            <h1>Ваш календарь</h1>
+            <p class="view-heading__subtitle">
+              Замечайте ритм без давления. Отмечайте то, что важно именно вам.
+            </p>
+          </div>
+
+          <div class="calendar-layout">
+            <aside class="calendar-side">
+              <article id="cycleOverview" class="overview-card" aria-live="polite">
+                <div class="skeleton skeleton--title"></div>
+                <div class="skeleton skeleton--text"></div>
+                <div class="skeleton skeleton--text skeleton--short"></div>
+              </article>
+
+              <article id="dailyTip" class="tip-card" hidden>
+                <div class="tip-card__head">
+                  <span class="tip-card__icon"
+                    ><svg class="icon"><use href="#i-sparkle"></use></svg
+                  ></span>
+                  <span>Нежный совет</span>
+                </div>
+                <p id="dailyTipText"></p>
+              </article>
+            </aside>
+
+            <section class="calendar-card" aria-label="Календарь цикла">
+              <div class="calendar-head">
+                <button
+                  id="prevMonthBtn"
+                  class="icon-button icon-button--soft"
+                  type="button"
+                  aria-label="Предыдущий месяц"
+                >
+                  <svg class="icon"><use href="#i-arrow-left"></use></svg>
+                </button>
+                <div class="calendar-head__title">
+                  <h2 id="monthLabel" aria-live="polite">—</h2>
+                  <button id="todayBtn" class="month-today" type="button">
+                    Сегодня
+                  </button>
+                </div>
+                <button
+                  id="nextMonthBtn"
+                  class="icon-button icon-button--soft"
+                  type="button"
+                  aria-label="Следующий месяц"
+                >
+                  <svg class="icon"><use href="#i-arrow-right"></use></svg>
+                </button>
+              </div>
+
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span
+                ><span>Пт</span><span>Сб</span><span>Вс</span>
+              </div>
+
+              <div
+                id="calendarGrid"
+                class="calendar-grid"
+                role="grid"
+                aria-label="Дни месяца"
+              ></div>
+
+              <div class="calendar-loading" id="calendarLoading" hidden>
+                <span class="spinner"></span> Загружаем календарь…
+              </div>
+
+              <div class="legend" aria-label="Обозначения календаря">
+                <div class="legend__phases">
+                  <span class="legend__item"
+                    ><i class="legend-dot legend-dot--coral"></i>Менструация</span
+                  >
+                  <span class="legend__item"
+                    ><i class="legend-dot legend-dot--mint"></i>Фолликулярная</span
+                  >
+                  <span class="legend__item"
+                    ><i class="legend-dot legend-dot--peach"></i>Овуляция</span
+                  >
+                  <span class="legend__item"
+                    ><i class="legend-dot legend-dot--lavender"></i>Ранняя
+                    лютеиновая</span
+                  >
+                  <span class="legend__item"
+                    ><i class="legend-dot legend-dot--plum"></i>Поздняя
+                    лютеиновая</span
+                  >
+                </div>
+                <div class="legend__marks">
+                  <span class="legend__item"
+                    ><i class="legend-mark legend-mark--sex"></i>Близость</span
+                  >
+                  <span class="legend__item"
+                    ><i class="legend-mark legend-mark--note"></i>Заметка</span
+                  >
+                  <span class="legend__item"
+                    ><i class="legend-mark legend-mark--predicted"></i>Прогноз</span
+                  >
+                  <span class="legend__item"
+                    ><i class="legend-mark legend-mark--fertile"></i>Фертильное
+                    окно</span
+                  >
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- СТАТИСТИКА -->
+        <section id="view-stats" class="view view--stats" hidden>
+          <div class="view-heading">
+            <p class="eyebrow">Наблюдения</p>
+            <h1>Статистика</h1>
+            <p class="view-heading__subtitle">
+              Ваши циклы и близость — в спокойных цифрах, без оценок.
+            </p>
+          </div>
+
+          <div class="segmented" id="statsRange" role="group" aria-label="Период статистики">
+            <button class="segmented__button is-active" type="button" data-range="3m" aria-pressed="true">3 месяца</button>
+            <button class="segmented__button" type="button" data-range="6m" aria-pressed="false">6 месяцев</button>
+            <button class="segmented__button" type="button" data-range="12m" aria-pressed="false">Год</button>
+            <button class="segmented__button" type="button" data-range="all" aria-pressed="false">Всё время</button>
+          </div>
+
+          <div id="statsContent" class="stats-content">
+            <div class="stats-loading">
+              <span class="spinner"></span> Считаем статистику…
+            </div>
+          </div>
+        </section>
+
+        <!-- НАСТРОЙКИ -->
+        <section id="view-settings" class="view view--settings" hidden>
+          <div class="view-heading">
+            <p class="eyebrow">Личное пространство</p>
+            <h1>Настройки</h1>
+            <p class="view-heading__subtitle">
+              Всё можно изменить. Ваши данные принадлежат только вам.
+            </p>
+          </div>
+
+          <div class="settings-grid">
+            <article class="settings-card settings-card--account">
+              <div class="settings-card__head">
+                <span class="settings-icon settings-icon--rose"
+                  ><svg class="icon"><use href="#i-heart"></use></svg
+                ></span>
+                <div>
+                  <h2>Аккаунт</h2>
+                  <p>Синхронизация между устройствами</p>
+                </div>
+              </div>
+              <div class="account-row">
+                <span class="avatar avatar--large" id="settingsAvatar">?</span>
+                <div class="account-row__copy">
+                  <strong id="settingsLogin">@—</strong>
+                  <span id="settingsSyncText">Подключение к Firebase…</span>
+                </div>
+                <button
+                  id="logoutBtn"
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  aria-label="Выйти из аккаунта"
+                >
+                  <svg class="icon"><use href="#i-logout"></use></svg>
+                  Выйти
+                </button>
+              </div>
+              <div class="privacy-note">
+                <svg class="icon"><use href="#i-shield"></use></svg>
+                <span>Доступ к вашему дневнику есть только у вас — по правилам Firebase.</span>
+              </div>
+            </article>
+
+            <article class="settings-card">
+              <div class="settings-card__head">
+                <span class="settings-icon settings-icon--mint"
+                  ><svg class="icon"><use href="#i-calendar"></use></svg
+                ></span>
+                <div>
+                  <h2>Параметры цикла</h2>
+                  <p>База для прогноза, пока данных мало</p>
+                </div>
+              </div>
+
+              <form id="cycleSettingsForm" class="settings-form" novalidate>
+                <div class="field">
+                  <label for="settingsLastPeriod">Первый день последней менструации</label>
+                  <input id="settingsLastPeriod" name="lastPeriodStart" type="date" required />
+                </div>
+
+                <div class="settings-form__row">
+                  <div class="field">
+                    <label for="cycleLengthInput">Длина цикла</label>
+                    <div class="stepper">
+                      <button type="button" class="stepper__button" data-step="-1" data-target="cycleLengthInput" aria-label="Уменьшить длину цикла">
+                        <svg class="icon"><use href="#i-minus"></use></svg>
+                      </button>
+                      <input id="cycleLengthInput" name="cycleLength" type="number" inputmode="numeric" min="15" max="60" value="28" />
+                      <button type="button" class="stepper__button" data-step="1" data-target="cycleLengthInput" aria-label="Увеличить длину цикла">
+                        <svg class="icon"><use href="#i-plus"></use></svg>
+                      </button>
+                    </div>
+                    <p class="field__hint">дней</p>
+                  </div>
+
+                  <div class="field">
+                    <label for="periodLengthInput">Длительность менструации</label>
+                    <div class="stepper">
+                      <button type="button" class="stepper__button" data-step="-1" data-target="periodLengthInput" aria-label="Уменьшить длительность менструации">
+                        <svg class="icon"><use href="#i-minus"></use></svg>
+                      </button>
+                      <input id="periodLengthInput" name="periodLength" type="number" inputmode="numeric" min="1" max="12" value="5" />
+                      <button type="button" class="stepper__button" data-step="1" data-target="periodLengthInput" aria-label="Увеличить длительность менструации">
+                        <svg class="icon"><use href="#i-plus"></use></svg>
+                      </button>
+                    </div>
+                    <p class="field__hint">дней</p>
+                  </div>
+                </div>
+
+                <p class="derived-note" id="settingsDerived"></p>
+                <p id="settingsCycleError" class="form-message" role="alert" hidden></p>
+
+                <button id="saveCycleSettings" class="btn btn--primary" type="submit">
+                  Сохранить настройки
+                </button>
+              </form>
+            </article>
+
+            <article class="settings-card">
+              <div class="settings-card__head">
+                <span class="settings-icon settings-icon--lavender"
+                  ><svg class="icon"><use href="#i-download"></use></svg
+                ></span>
+                <div>
+                  <h2>Данные и Excel</h2>
+                  <p>История всегда под вашим контролем</p>
+                </div>
+              </div>
+
+              <div class="action-list">
+                <button id="exportBtn" class="action-row" type="button">
+                  <span class="action-row__icon"><svg class="icon"><use href="#i-download"></use></svg></span>
+                  <span class="action-row__copy">
+                    <strong>Экспорт в Excel</strong>
+                    <small>Вся история с фазами и заметками</small>
+                  </span>
+                  <svg class="icon action-row__arrow"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="importBtn" class="action-row" type="button">
+                  <span class="action-row__icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
+                  <span class="action-row__copy">
+                    <strong>Импорт из Excel</strong>
+                    <small>Добавить или заменить дни из файла</small>
+                  </span>
+                  <svg class="icon action-row__arrow"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="demoBtn" class="action-row" type="button">
+                  <span class="action-row__icon"><svg class="icon"><use href="#i-sparkle"></use></svg></span>
+                  <span class="action-row__copy">
+                    <strong>Загрузить демо-данные</strong>
+                    <small>3 месяца истории для быстрой проверки</small>
+                  </span>
+                  <svg class="icon action-row__arrow"><use href="#i-chevron-right"></use></svg>
+                </button>
+
+                <button id="clearDataBtn" class="action-row action-row--danger" type="button">
+                  <span class="action-row__icon"><svg class="icon"><use href="#i-trash"></use></svg></span>
+                  <span class="action-row__copy">
+                    <strong>Очистить все данные</strong>
+                    <small>Удалить настройки и дневник</small>
+                  </span>
+                  <svg class="icon action-row__arrow"><use href="#i-chevron-right"></use></svg>
+                </button>
+              </div>
+              <p class="settings-note">
+                При импорте можно объединить данные с текущими или заменить
+                дневник. Совпадающие даты обновляются.
+              </p>
+            </article>
+
+            <article class="settings-card">
+              <div class="settings-card__head">
+                <span class="settings-icon settings-icon--peach"
+                  ><svg class="icon"><use href="#i-download"></use></svg
+                ></span>
+                <div>
+                  <h2>Приложение</h2>
+                  <p>Работает офлайн и устанавливается на телефон</p>
+                </div>
+              </div>
+              <div class="install-card" id="installCard">
+                <div>
+                  <strong id="installStatus">Установить «В унисон»</strong>
+                  <p id="installHint">
+                    Добавьте иконку на рабочий стол — приложение откроется как
+                    обычное.
+                  </p>
+                </div>
+                <button id="installSettingsBtn" class="btn btn--soft btn--small" type="button">
+                  Установить
+                </button>
+              </div>
+              <div class="install-platforms">
+                <span><svg class="icon"><use href="#i-share"></use></svg> iOS: «Поделиться» → «На экран «Домой»»</span>
+                <span><svg class="icon"><use href="#i-download"></use></svg> Android: меню браузера → «Установить»</span>
+              </div>
+            </article>
+
+            <article class="settings-card">
+              <div class="settings-card__head">
+                <span class="settings-icon settings-icon--plum"
+                  ><svg class="icon"><use href="#i-lock"></use></svg
+                ></span>
+                <div>
+                  <h2>Безопасность</h2>
+                  <p>Смена пароля от аккаунта</p>
+                </div>
+              </div>
+
+              <form id="changePasswordForm" class="settings-form" novalidate>
+                <div class="field">
+                  <label for="currentPasswordInput">Текущий пароль</label>
+                  <input id="currentPasswordInput" name="currentPassword" type="password" autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                  <label for="newPasswordInput">Новый пароль</label>
+                  <input id="newPasswordInput" name="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Минимум 6 символов" required />
+                </div>
+                <div class="field">
+                  <label for="confirmNewPasswordInput">Подтверждение нового пароля</label>
+                  <input id="confirmNewPasswordInput" name="confirmNewPassword" type="password" autocomplete="new-password" minlength="6" required />
+                </div>
+                <p id="passwordError" class="form-message" role="alert" hidden></p>
+                <button id="changePasswordBtn" class="btn btn--primary" type="submit">
+                  Обновить пароль
+                </button>
+              </form>
+            </article>
+          </div>
+
+          <footer class="app-footer">
+            <img src="./icon.png" alt="" width="28" height="28" />
+            <span>В унисон · ваш личный ритм</span>
+          </footer>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Разделы приложения">
+        <button class="nav-item is-active" type="button" data-view="calendar" aria-current="page">
+          <span class="nav-item__icon"><svg class="icon"><use href="#i-calendar"></use></svg></span>
+          <span>Календарь</span>
+        </button>
+        <button class="nav-item" type="button" data-view="stats">
+          <span class="nav-item__icon"><svg class="icon"><use href="#i-chart"></use></svg></span>
+          <span>Статистика</span>
+        </button>
+        <button class="nav-item" type="button" data-view="settings">
+          <span class="nav-item__icon"><svg class="icon"><use href="#i-sliders"></use></svg></span>
+          <span>Настройки</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Первичная настройка -->
+    <div class="modal modal--center" id="onboardingModal" data-locked="true" hidden aria-hidden="true">
+      <div class="modal__backdrop"></div>
+      <div class="modal__dialog modal__dialog--onboarding" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+        <div class="onboarding-hero">
+          <div class="onboarding-hero__glow"></div>
+          <img src="./icon.png" alt="" width="64" height="64" />
+          <span class="onboarding-hero__brand">В унисон</span>
+        </div>
+        <form id="onboardingForm" class="onboarding-form" novalidate>
+          <p class="eyebrow">Первый шаг</p>
+          <h2 id="onboardingTitle">Настроим ваш ритм</h2>
+          <p class="onboarding-form__lead">
+            Эти данные нужны для первого прогноза. Позже приложение будет
+            уточнять средние значения по вашим отметкам.
+          </p>
+
+          <div class="field">
+            <label for="onboardingLastPeriod">Первый день последней менструации</label>
+            <input id="onboardingLastPeriod" name="lastPeriodStart" type="date" required />
+          </div>
+
+          <div class="onboarding-form__row">
+            <div class="field">
+              <label for="onboardingCycleLength">Средняя длина цикла</label>
+              <div class="stepper">
+                <button type="button" class="stepper__button" data-step="-1" data-target="onboardingCycleLength" aria-label="Уменьшить длину цикла">
+                  <svg class="icon"><use href="#i-minus"></use></svg>
+                </button>
+                <input id="onboardingCycleLength" name="cycleLength" type="number" inputmode="numeric" min="15" max="60" value="28" />
+                <button type="button" class="stepper__button" data-step="1" data-target="onboardingCycleLength" aria-label="Увеличить длину цикла">
+                  <svg class="icon"><use href="#i-plus"></use></svg>
+                </button>
+              </div>
+              <p class="field__hint">дней</p>
+            </div>
+
+            <div class="field">
+              <label for="onboardingPeriodLength">Средняя менструация</label>
+              <div class="stepper">
+                <button type="button" class="stepper__button" data-step="-1" data-target="onboardingPeriodLength" aria-label="Уменьшить длительность менструации">
+                  <svg class="icon"><use href="#i-minus"></use></svg>
+                </button>
+                <input id="onboardingPeriodLength" name="periodLength" type="number" inputmode="numeric" min="1" max="12" value="5" />
+                <button type="button" class="stepper__button" data-step="1" data-target="onboardingPeriodLength" aria-label="Увеличить длительность менструации">
+                  <svg class="icon"><use href="#i-plus"></use></svg>
+                </button>
+              </div>
+              <p class="field__hint">дней</p>
+            </div>
+          </div>
+
+          <p id="onboardingError" class="form-message" role="alert" hidden></p>
+
+          <button id="onboardingSubmit" class="btn btn--primary btn--block" type="submit">
+            Начать
+          </button>
+          <button id="demoDataBtn" class="btn btn--soft btn--block" type="button">
+            <svg class="icon"><use href="#i-sparkle"></use></svg>
+            Заполнить демо-данными (3 месяца)
+          </button>
+          <p class="onboarding-form__hint">
+            Демо-режим создаст 3 завершённых цикла, менструации, несколько
+            отметок близости и заметки — удобно, чтобы сразу увидеть статистику
+            и экспорт.
+          </p>
+          <button id="onboardingLogoutBtn" class="text-button" type="button">
+            Выйти из аккаунта
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Панель дня -->
+    <div class="modal modal--sheet" id="dayModal" hidden aria-hidden="true">
+      <div class="modal__backdrop" data-close></div>
+      <div class="modal__dialog sheet" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+        <div class="sheet__handle" aria-hidden="true"></div>
+        <header class="sheet__header">
+          <div class="sheet__title">
+            <p class="eyebrow" id="dayWeekday">—</p>
+            <h2 id="dayModalTitle">—</h2>
+          </div>
+          <div class="sheet__nav">
+            <button id="prevDayBtn" class="icon-button icon-button--soft" type="button" aria-label="Предыдущий день">
+              <svg class="icon"><use href="#i-arrow-left"></use></svg>
+            </button>
+            <button id="nextDayBtn" class="icon-button icon-button--soft" type="button" aria-label="Следующий день">
+              <svg class="icon"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button class="icon-button" type="button" aria-label="Закрыть" data-close>
+              <svg class="icon"><use href="#i-close"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <form id="dayForm" class="sheet__form" novalidate>
+          <div class="sheet__scroll">
+            <div id="dayPhaseCard" class="phase-card"></div>
+
+            <fieldset class="form-section">
+              <legend>Менструация</legend>
+              <div class="choice-grid choice-grid--bleeding" id="dayBleeding" role="group" aria-label="Интенсивность менструации">
+                <button type="button" class="choice" data-bleeding="none" aria-pressed="true">Нет</button>
+                <button type="button" class="choice" data-bleeding="light" aria-pressed="false">Скудные</button>
+                <button type="button" class="choice" data-bleeding="medium" aria-pressed="false">Умеренные</button>
+                <button type="button" class="choice" data-bleeding="heavy" aria-pressed="false">Обильные</button>
+              </div>
+            </fieldset>
+
+            <div class="form-section">
+              <label class="switch-row" for="daySex">
+                <span class="switch-row__copy">
+                  <strong>Был секс</strong>
+                  <small>Отметьте близость, если она была в этот день</small>
+                </span>
+                <span class="switch">
+                  <input id="daySex" type="checkbox" />
+                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                </span>
+              </label>
+
+              <div class="protection-block" id="dayProtectionBlock" hidden>
+                <p class="field__label">Защита</p>
+                <div class="segmented segmented--compact" id="dayProtection" role="group" aria-label="Тип защиты">
+                  <button class="segmented__button is-active" type="button" data-protection="protected" aria-pressed="true">Защищённый</button>
+                  <button class="segmented__button" type="button" data-protection="unprotected" aria-pressed="false">Незащищённый</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <label class="field__label" for="dayNotes">Заметка</label>
+              <textarea id="dayNotes" rows="4" maxlength="500" placeholder="Самочувствие, настроение, мысли…"></textarea>
+              <div class="textarea-meta"><span id="noteCounter">0 / 500</span></div>
+            </div>
+
+            <p class="sheet__privacy">
+              <svg class="icon"><use href="#i-lock"></use></svg>
+              Видно только вам и синхронизируется между вашими устройствами.
+            </p>
+          </div>
+
+          <footer class="sheet__footer">
+            <p id="dayError" class="form-message" role="alert" hidden></p>
+            <button id="daySaveBtn" class="btn btn--primary btn--block" type="submit">
+              Сохранить день
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Установка PWA -->
+    <div class="modal modal--center" id="installModal" hidden aria-hidden="true">
+      <div class="modal__backdrop" data-close></div>
+      <div class="modal__dialog modal__dialog--compact" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <button class="icon-button modal__close" type="button" aria-label="Закрыть" data-close>
+          <svg class="icon"><use href="#i-close"></use></svg>
+        </button>
+        <div class="install-modal__icon"><img src="./icon.png" alt="" width="58" height="58" /></div>
+        <h2 id="installTitle">Установить «В унисон»</h2>
+        <div id="installBody" class="install-body"></div>
+        <button id="installActionBtn" class="btn btn--primary btn--block" type="button">
+          Установить
+        </button>
+        <button class="btn btn--ghost btn--block" type="button" data-close>Позже</button>
+      </div>
+    </div>
+
+    <!-- Подтверждение -->
+    <div class="modal modal--center" id="confirmModal" hidden aria-hidden="true">
+      <div class="modal__backdrop" data-close></div>
+      <div class="modal__dialog modal__dialog--compact" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <h2 id="confirmTitle">Подтвердите действие</h2>
+        <p id="confirmMessage" class="confirm-message"></p>
+        <div class="modal__actions">
+          <button id="confirmCancel" class="btn btn--ghost" type="button">Отмена</button>
+          <button id="confirmOk" class="btn btn--primary" type="button">Подтвердить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Импорт Excel -->
+    <div class="modal modal--center" id="importModal" hidden aria-hidden="true">
+      <div class="modal__backdrop" data-close></div>
+      <div class="modal__dialog modal__dialog--compact" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+        <button class="icon-button modal__close" type="button" aria-label="Закрыть" data-close>
+          <svg class="icon"><use href="#i-close"></use></svg>
+        </button>
+        <span class="settings-icon settings-icon--lavender"><svg class="icon"><use href="#i-upload"></use></svg></span>
+        <h2 id="importTitle">Импорт из Excel</h2>
+        <p id="importSummary" class="confirm-message"></p>
+
+        <div class="radio-cards" role="radiogroup" aria-label="Режим импорта">
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="merge" checked />
+            <span class="radio-card__body">
+              <strong>Объединить</strong>
+              <small>Добавить дни из файла и обновить совпадающие даты. Остальные записи останутся.</small>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="replace" />
+            <span class="radio-card__body">
+              <strong>Заменить всё</strong>
+              <small>Удалить текущий дневник и загрузить только данные из файла.</small>
+            </span>
+          </label>
+        </div>
+
+        <p id="importError" class="form-message" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" data-close>Отмена</button>
+          <button id="importConfirmBtn" class="btn btn--primary" type="button">Импортировать</button>
+        </div>
+      </div>
+    </div>
+
+    <input
+      id="importFile"
+      class="visually-hidden"
+      type="file"
+      accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+    />
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- Firebase compat SDK (должен загрузиться до модулей приложения) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+    <!-- SheetJS для Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
