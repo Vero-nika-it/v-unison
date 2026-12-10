@@ -23,12 +23,15 @@
  *  • Если Firebase отклоняет домен .local (редко), замените значение
  *    TECHNICAL_EMAIL_DOMAIN на любой технический домен, например
  *    vunison-app.example. Менять его после регистрации пользователей нельзя.
+ *  • Переменная ниже должна называться именно firebaseConfig. Не создавайте
+ *    второй объект с тем же именем — это вызовет SyntaxError, и приложение
+ *    остановится на заставке.
  *
  *  НИЖЕ — ЗАМЕНИТЕ ВСЕ ЗНАЧЕНИЯ-ЗАГЛУШКИ НА СВОИ.
  * ============================================================================
  */
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyABhZcGdhx-_DUHvP7nTT_lBnqmhCLoZJ8",
   authDomain: "v-unison.firebaseapp.com",
   databaseURL: "https://v-unison-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -48,8 +51,7 @@ const runtimeConfig =
   typeof window !== "undefined" && window.__V_UNISON_FIREBASE_CONFIG__
     ? window.__V_UNISON_FIREBASE_CONFIG__
     : {};
-
-export const firebaseConfig = { ...DEFAULT_CONFIG, ...runtimeConfig };
+Object.assign(firebaseConfig, runtimeConfig);
 
 /** Технический домен для входа по логину (не настоящая почта). */
 export const TECHNICAL_EMAIL_DOMAIN = "vunison.local";
