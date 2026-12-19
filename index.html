@@ -9,7 +9,7 @@
     <title>В унисон — женский календарь цикла и настроения</title>
     <meta
       name="description"
-      content="«В унисон» — нежный женский календарь для отслеживания цикла, настроения, заметок. Синхронизация между устройствами, офлайн-режим и экспорт в Excel."
+      content="«В унисон» — нежный женский календарь для отслеживания цикла, овуляции, настроения, заметок. Синхронизация между устройствами, офлайн-режим и экспорт в Excel."
     />
     <meta name="theme-color" content="#fbf5f2" />
     <meta name="color-scheme" content="light" />
@@ -336,38 +336,6 @@
 
     <!-- Основное приложение -->
     <div id="appScreen" class="app-shell" hidden>
-      <header class="topbar">
-        <div class="topbar__inner">
-          <a class="brand" href="./" aria-label="В унисон — на главный экран">
-            <img class="brand__icon" src="./icon.png" alt="" width="38" height="38" />
-            <span class="brand__name">В унисон</span>
-          </a>
-          <div class="topbar__actions">
-            <span
-              id="syncChip"
-              class="sync-chip is-connecting"
-              title="Подключение к Firebase"
-            >
-              <span class="sync-chip__dot" aria-hidden="true"></span>
-              <span id="syncLabel" class="sync-chip__label">Подключение</span>
-            </span>
-            <button
-              id="headerInstallBtn"
-              class="icon-button"
-              type="button"
-              aria-label="Установить приложение"
-              title="Установить приложение"
-            >
-              <svg class="icon"><use href="#i-download"></use></svg>
-            </button>
-            <span class="user-chip" id="userChip" title="Ваш логин">
-              <span class="avatar" id="headerAvatar">?</span>
-              <span class="user-chip__login" id="headerLogin">@—</span>
-            </span>
-          </div>
-        </div>
-      </header>
-
       <main class="app-main">
         <!-- КАЛЕНДАРЬ -->
         <section id="view-calendar" class="view view--calendar is-active">
@@ -462,7 +430,8 @@
                 </div>
                 <div class="legend__marks">
                   <span class="legend__item"
-                    ><i class="legend-mark legend-mark--sex"></i>Близость</span
+                    ><i class="legend-mark legend-mark--sex"></i>Половая
+                    жизнь</span
                   >
                   <span class="legend__item"
                     ><i class="legend-mark legend-mark--note"></i>Заметка</span
@@ -850,26 +819,66 @@
               </div>
             </fieldset>
 
-            <div class="form-section">
-              <label class="switch-row" for="daySex">
-                <span class="switch-row__copy">
-                  <strong>Был секс</strong>
-                  <small>Отметьте близость, если она была в этот день</small>
-                </span>
-                <span class="switch">
-                  <input id="daySex" type="checkbox" />
-                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-                </span>
-              </label>
+            <fieldset class="form-section">
+              <legend>Половая жизнь</legend>
+              <div class="intimacy-list" id="dayIntimacy">
+                <div class="intimacy-row">
+                  <span class="intimacy-row__label">Защищённый секс</span>
+                  <div class="stepper stepper--compact">
+                    <button type="button" class="stepper__button" data-step="-1" data-target="intimacyProtected" aria-label="Уменьшить количество: Защищённый секс">
+                      <svg class="icon"><use href="#i-minus"></use></svg>
+                    </button>
+                    <input id="intimacyProtected" data-intimacy="protected" type="number" inputmode="numeric" min="0" max="50" value="0" aria-label="Защищённый секс, количество раз" />
+                    <button type="button" class="stepper__button" data-step="1" data-target="intimacyProtected" aria-label="Увеличить количество: Защищённый секс">
+                      <svg class="icon"><use href="#i-plus"></use></svg>
+                    </button>
+                  </div>
+                </div>
 
-              <div class="protection-block" id="dayProtectionBlock" hidden>
-                <p class="field__label">Защита</p>
-                <div class="segmented segmented--compact" id="dayProtection" role="group" aria-label="Тип защиты">
-                  <button class="segmented__button is-active" type="button" data-protection="protected" aria-pressed="true">Защищённый</button>
-                  <button class="segmented__button" type="button" data-protection="unprotected" aria-pressed="false">Незащищённый</button>
+                <div class="intimacy-row">
+                  <span class="intimacy-row__label">Незащищённый секс</span>
+                  <div class="stepper stepper--compact">
+                    <button type="button" class="stepper__button" data-step="-1" data-target="intimacyUnprotected" aria-label="Уменьшить количество: Незащищённый секс">
+                      <svg class="icon"><use href="#i-minus"></use></svg>
+                    </button>
+                    <input id="intimacyUnprotected" data-intimacy="unprotected" type="number" inputmode="numeric" min="0" max="50" value="0" aria-label="Незащищённый секс, количество раз" />
+                    <button type="button" class="stepper__button" data-step="1" data-target="intimacyUnprotected" aria-label="Увеличить количество: Незащищённый секс">
+                      <svg class="icon"><use href="#i-plus"></use></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="intimacy-row">
+                  <span class="intimacy-row__label">Минет</span>
+                  <div class="stepper stepper--compact">
+                    <button type="button" class="stepper__button" data-step="-1" data-target="intimacyBlowjob" aria-label="Уменьшить количество: Минет">
+                      <svg class="icon"><use href="#i-minus"></use></svg>
+                    </button>
+                    <input id="intimacyBlowjob" data-intimacy="blowjob" type="number" inputmode="numeric" min="0" max="50" value="0" aria-label="Минет, количество раз" />
+                    <button type="button" class="stepper__button" data-step="1" data-target="intimacyBlowjob" aria-label="Увеличить количество: Минет">
+                      <svg class="icon"><use href="#i-plus"></use></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="intimacy-row">
+                  <span class="intimacy-row__label">Куни</span>
+                  <div class="stepper stepper--compact">
+                    <button type="button" class="stepper__button" data-step="-1" data-target="intimacyCunnilingus" aria-label="Уменьшить количество: Куни">
+                      <svg class="icon"><use href="#i-minus"></use></svg>
+                    </button>
+                    <input id="intimacyCunnilingus" data-intimacy="cunnilingus" type="number" inputmode="numeric" min="0" max="50" value="0" aria-label="Куни, количество раз" />
+                    <button type="button" class="stepper__button" data-step="1" data-target="intimacyCunnilingus" aria-label="Увеличить количество: Куни">
+                      <svg class="icon"><use href="#i-plus"></use></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+              <p class="intimacy-total">
+                <span>Всего за день</span>
+                <strong id="dayIntimacyTotal" aria-live="polite">0</strong>
+              </p>
+            </fieldset>
 
             <div class="form-section">
               <label class="field__label" for="dayNotes">Заметка</label>

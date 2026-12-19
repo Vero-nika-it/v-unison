@@ -1,6 +1,6 @@
 {
   "name": "v-unison",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "«В унисон» — PWA-календарь женского цикла с Firebase, офлайн-режимом и Excel.",

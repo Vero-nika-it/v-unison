@@ -10,7 +10,7 @@
  * ими управляет Firebase SDK и его офлайн-очередь.
  */
 
-const CACHE_VERSION = "v-unison-v1.0.0";
+const CACHE_VERSION = "v-unison-v1.1.0";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
