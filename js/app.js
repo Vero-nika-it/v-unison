@@ -26,11 +26,15 @@ import {
   validatePassword,
 } from "./utils.js";
 import {
+  INTIMACY_MAX,
   PHASES,
   bleedingLabel,
   buildCycleModel,
+  emptyIntimacy,
   getDayInfo,
   hasLogData,
+  intimacySummary,
+  intimacyTotal,
   normalizeLog,
   normalizeLogs,
   normalizeSettings,
@@ -501,25 +505,12 @@ function handleDataError(error) {
 
 function updateConnectionUI(connected) {
   state.connected = connected;
-  const chip = $("syncChip");
-  const label = $("syncLabel");
-  chip.classList.remove("is-online", "is-offline", "is-connecting");
-
   if (connected === true) {
-    chip.classList.add("is-online");
-    chip.title = "Данные синхронизированы с Firebase";
-    label.textContent = "Синхронизировано";
     $("settingsSyncText").textContent = "Данные синхронизированы";
   } else if (connected === false) {
-    chip.classList.add("is-offline");
-    chip.title = "Нет сети — изменения отправятся позже";
-    label.textContent = "Не в сети";
     $("settingsSyncText").textContent =
       "Офлайн — изменения сохранятся и отправятся позже";
   } else {
-    chip.classList.add("is-connecting");
-    chip.title = "Подключение к Firebase";
-    label.textContent = "Подключение";
     $("settingsSyncText").textContent = "Подключение к Firebase…";
   }
 }
@@ -568,11 +559,8 @@ function updateAccountLabels() {
   const login = state.login;
   const display = login ? `@${login}` : "@—";
   const initial = login ? login.charAt(0).toUpperCase() : "?";
-  $("headerLogin").textContent = display;
   $("settingsLogin").textContent = display;
-  $("headerAvatar").textContent = initial;
   $("settingsAvatar").textContent = initial;
-  $("userChip").title = login ? `Вы вошли как @${login}` : "Ваш логин";
 }
 
 function capitalize(value) {
@@ -698,6 +686,7 @@ function renderCalendar(direction = "none") {
     const date = addDays(start, index);
     const info = getDayInfo(state.model, date);
     const log = state.logs[date] || null;
+    const hasIntimacy = intimacyTotal(log?.intimacy) > 0;
     const dateObject = parseISODate(date);
     const isCurrentMonth =
       dateObject.getFullYear() === year && dateObject.getMonth() === month;
@@ -726,7 +715,9 @@ function renderCalendar(direction = "none") {
     }
     if (info.isOvulation) notes.push("овуляция");
     else if (info.isFertile) notes.push("фертильное окно");
-    if (log?.sex) notes.push("отмечена близость");
+    if (hasIntimacy) {
+      notes.push(`близость: ${intimacySummary(log.intimacy).toLowerCase()}`);
+    }
     if (log?.note) notes.push("есть заметка");
     if (!isCurrentMonth) notes.push("другой месяц");
     const currentAttribute = date === today ? 'aria-current="date"' : "";
@@ -746,7 +737,7 @@ function renderCalendar(direction = "none") {
         <span class="day__number">${dateObject.getDate()}</span>
         ${info.isOvulation ? '<span class="day__ovulation" aria-hidden="true">✦</span>' : ""}
         <span class="day__marks" aria-hidden="true">
-          ${log?.sex ? '<span class="day__mark day__mark--sex"></span>' : ""}
+          ${hasIntimacy ? '<span class="day__mark day__mark--sex"></span>' : ""}
           ${log?.note ? '<span class="day__mark day__mark--note"></span>' : ""}
         </span>
       </button>
@@ -786,21 +777,18 @@ function renderStats() {
   const stats = computeStats(state.model, state.statsRange);
   const periodValue = formatDecimal(stats.averagePeriod);
   const cycleValue = formatDecimal(stats.averageCycle);
-  const sexValue = stats.totalActs;
+  const intimacyValue = stats.totalActs;
   const perCycleValue = formatDecimal(stats.perCycle);
 
-  const protectedText =
-    stats.protectedCount > 0
-      ? `<strong>${stats.protectedCount}</strong> защищ.`
-      : "0 защищ.";
-  const unprotectedText =
-    stats.unprotectedCount > 0
-      ? `<strong>${stats.unprotectedCount}</strong> незащищ.`
-      : "0 незащищ.";
-  const unspecifiedText =
-    stats.unspecifiedCount > 0
-      ? ` · ${stats.unspecifiedCount} без уточнения`
-      : "";
+  const intimacyParts = [
+    ["защищ.", stats.protectedCount],
+    ["незащищ.", stats.unprotectedCount],
+    ["минет", stats.blowjobCount],
+    ["куни", stats.cunnilingusCount],
+  ].map(([label, count]) =>
+    count > 0 ? `<strong>${count}</strong> ${label}` : `0 ${label}`,
+  );
+  const intimacyNote = intimacyParts.join(" · ");
 
   const historyHtml = stats.cycles.length
     ? `<ul class="cycle-list">
@@ -861,9 +849,9 @@ function renderStats() {
 
       <article class="metric metric--lavender">
         <span class="metric__icon"><svg class="icon"><use href="#i-heart"></use></svg></span>
-        <p class="metric__label">Близость</p>
-        <p class="metric__value">${sexValue}<small>${pluralRu(sexValue, "раз", "раза", "раз")}</small></p>
-        <p class="metric__note">${protectedText} · ${unprotectedText}${unspecifiedText}</p>
+        <p class="metric__label">Половая жизнь</p>
+        <p class="metric__value">${intimacyValue}<small>${pluralRu(intimacyValue, "раз", "раза", "раз")}</small></p>
+        <p class="metric__note">${intimacyNote}</p>
       </article>
 
       <article class="metric metric--peach">
@@ -974,8 +962,7 @@ function renderDayModal(date) {
   const info = getDayInfo(state.model, date);
   const log = normalizeLog(state.logs[date]);
   const bleeding = log?.bleeding || "none";
-  const sex = Boolean(log?.sex);
-  const protection = log?.protection || "protected";
+  const intimacy = log?.intimacy || emptyIntimacy();
 
   $("dayWeekday").textContent = `${capitalize(formatWeekday(date))} · ${info.cycleDay}-й день цикла`;
   $("dayModalTitle").textContent = formatFullDate(date);
@@ -989,13 +976,10 @@ function renderDayModal(date) {
     button.setAttribute("aria-pressed", active ? "true" : "false");
   });
 
-  $("daySex").checked = sex;
-  $("dayProtectionBlock").hidden = !sex;
-  document.querySelectorAll("#dayProtection .segmented__button").forEach((button) => {
-    const active = button.dataset.protection === protection;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", active ? "true" : "false");
+  document.querySelectorAll("#dayIntimacy [data-intimacy]").forEach((input) => {
+    input.value = intimacy[input.dataset.intimacy] ?? 0;
   });
+  updateDayIntimacyTotal();
 
   $("dayNotes").value = log?.note || "";
   $("noteCounter").textContent = `${$("dayNotes").value.length} / 500`;
@@ -1039,6 +1023,10 @@ function phaseCardHtml(info) {
       <span class="phase-card__label">Рекомендации</span>
       <p class="phase-card__text">${escapeHtml(phase.recommendations)}</p>
     </div>
+    <div class="phase-card__row phase-card__row--care">
+      <span class="phase-card__label">Забота</span>
+      <p class="phase-card__text">${escapeHtml(phase.care)}</p>
+    </div>
     <div class="phase-card__meta">
       ${meta
         .map(
@@ -1061,32 +1049,20 @@ function bindDayEvents() {
     $("dayError").hidden = true;
   });
 
-  $("daySex").addEventListener("change", (event) => {
-    const enabled = event.target.checked;
-    $("dayProtectionBlock").hidden = !enabled;
-    if (enabled) {
-      const active = document.querySelector(
-        "#dayProtection .segmented__button.is-active",
-      );
-      if (!active) {
-        const first = document.querySelector(
-          '#dayProtection [data-protection="protected"]',
-        );
-        first?.classList.add("is-active");
-        first?.setAttribute("aria-pressed", "true");
-      }
-    }
+  $("dayIntimacy").addEventListener("input", (event) => {
+    if (!event.target.matches("[data-intimacy]")) return;
+    updateDayIntimacyTotal();
     $("dayError").hidden = true;
   });
 
-  $("dayProtection").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-protection]");
-    if (!button) return;
-    document.querySelectorAll("#dayProtection .segmented__button").forEach((item) => {
-      const active = item === button;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-pressed", active ? "true" : "false");
-    });
+  $("dayIntimacy").addEventListener("change", (event) => {
+    if (!event.target.matches("[data-intimacy]")) return;
+    event.target.value = clamp(
+      Number.parseInt(event.target.value, 10) || 0,
+      0,
+      INTIMACY_MAX,
+    );
+    updateDayIntimacyTotal();
   });
 
   $("dayNotes").addEventListener("input", (event) => {
@@ -1130,6 +1106,24 @@ function bindDayEvents() {
   });
 }
 
+function readDayIntimacy() {
+  const intimacy = emptyIntimacy();
+  document.querySelectorAll("#dayIntimacy [data-intimacy]").forEach((input) => {
+    intimacy[input.dataset.intimacy] = clamp(
+      Number.parseInt(input.value, 10) || 0,
+      0,
+      INTIMACY_MAX,
+    );
+  });
+  return intimacy;
+}
+
+function updateDayIntimacyTotal() {
+  $("dayIntimacyTotal").textContent = String(
+    intimacyTotal(readDayIntimacy()),
+  );
+}
+
 async function handleDaySubmit(event) {
   event.preventDefault();
   if (!state.user || !state.dayModalDate) return;
@@ -1137,16 +1131,11 @@ async function handleDaySubmit(event) {
   const bleeding =
     document.querySelector("#dayBleeding .choice.is-active")?.dataset.bleeding ||
     "none";
-  const sex = $("daySex").checked;
-  const protection = sex
-    ? document.querySelector("#dayProtection .segmented__button.is-active")
-        ?.dataset.protection || "protected"
-    : null;
+  const intimacy = readDayIntimacy();
   const note = $("dayNotes").value.slice(0, 500).trim();
   const log = {
     bleeding,
-    sex,
-    protection,
+    intimacy,
     note,
     updatedAt: Date.now(),
   };
@@ -1542,8 +1531,7 @@ async function handleOnboardingSubmit(event) {
     if (date > today) break;
     logs[date] = {
       bleeding: day === 0 ? "heavy" : day === 1 ? "medium" : "light",
-      sex: false,
-      protection: null,
+      intimacy: emptyIntimacy(),
       note: "",
     };
   }
@@ -1592,7 +1580,6 @@ function bindOnboardingEvents() {
 function updateInstallUI(install) {
   state.install = install || getInstallState();
   const installed = Boolean(state.install.standalone);
-  $("headerInstallBtn").hidden = installed;
   $("authInstallBtn").hidden = installed;
   $("installSettingsBtn").hidden = installed;
 
@@ -1658,7 +1645,6 @@ async function handleInstallAction() {
 }
 
 function bindInstallEvents() {
-  $("headerInstallBtn").addEventListener("click", openInstallModal);
   $("installActionBtn").addEventListener("click", handleInstallAction);
 }
 

@@ -1,11 +1,11 @@
 /**
  * Реалистичный демонстрационный набор за последние ~3 месяца.
  * Три завершённых цикла длиной 27, 29 и 28 дней, менструации 4–5 дней,
- * несколько защищённых и незащищённых контактов, заметки.
+ * несколько отметок близости разных видов с количеством раз, заметки.
  */
 
 import { addDays, todayISO } from "./utils.js";
-import { normalizeLog } from "./cycle.js";
+import { emptyIntimacy, normalizeLog } from "./cycle.js";
 
 const PERIOD_PATTERNS = [
   ["heavy", "medium", "medium", "light", "light"],
@@ -30,8 +30,7 @@ export function buildDemoData(today = todayISO()) {
     if (!logs[date]) {
       logs[date] = {
         bleeding: "none",
-        sex: false,
-        protection: null,
+        intimacy: emptyIntimacy(),
         note: "",
         updatedAt: stamp,
       };
@@ -50,21 +49,31 @@ export function buildDemoData(today = todayISO()) {
     }
   });
 
-  const sexEntries = [
-    { date: addDays(starts[0], 11), protection: "unprotected" },
-    { date: addDays(starts[0], 13), protection: "protected" },
-    { date: addDays(starts[1], 18), protection: "protected" },
-    { date: addDays(starts[2], 7), protection: "protected" },
-    { date: addDays(starts[2], 16), protection: "unprotected" },
-    { date: addDays(starts[3], 8), protection: "protected" },
-    { date: addDays(starts[3], 11), protection: "unprotected" },
+  const intimacyEntries = [
+    { date: addDays(starts[0], 11), counts: { unprotected: 1 } },
+    { date: addDays(starts[0], 13), counts: { protected: 1 } },
+    {
+      date: addDays(starts[1], 18),
+      counts: { protected: 1, cunnilingus: 1 },
+    },
+    { date: addDays(starts[2], 7), counts: { protected: 2 } },
+    {
+      date: addDays(starts[2], 16),
+      counts: { unprotected: 1, blowjob: 1 },
+    },
+    { date: addDays(starts[3], 8), counts: { protected: 1 } },
+    {
+      date: addDays(starts[3], 11),
+      counts: { unprotected: 1, blowjob: 2, cunnilingus: 1 },
+    },
   ];
 
-  for (const entry of sexEntries) {
+  for (const entry of intimacyEntries) {
     if (entry.date > today) continue;
     const log = ensure(entry.date);
-    log.sex = true;
-    log.protection = entry.protection;
+    for (const [key, count] of Object.entries(entry.counts)) {
+      log.intimacy[key] = (log.intimacy[key] || 0) + count;
+    }
     log.updatedAt = stamp;
   }
 

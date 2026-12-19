@@ -2,11 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  INTIMACY_OPTIONS,
   PHASES,
   buildCycleModel,
   collectPeriods,
+  emptyIntimacy,
   getCompletedCycles,
   getDayInfo,
+  intimacyTotal,
+  normalizeLog,
   normalizeLogs,
   normalizeSettings,
 } from "../js/cycle.js";
@@ -88,6 +92,12 @@ test("фазы 28-дневного цикла рассчитываются по 
   assert.equal(getDayInfo(model, "2026-01-28").nextPeriodStart, "2026-01-29");
   assert.equal(PHASES.menstrual.title, "Менструация");
   assert.match(PHASES.lateLuteal.recommendations, /ПМС|нагрузку/);
+  assert.match(PHASES.menstrual.recommendations, /кофеина/);
+  assert.ok(PHASES.menstrual.care.includes("тёплый чай"));
+  assert.ok(PHASES.follicular.care.includes("завтрак в постель"));
+  assert.ok(PHASES.ovulation.care.includes("массаж"));
+  assert.ok(PHASES.earlyLuteal.care.includes("сон"));
+  assert.ok(PHASES.lateLuteal.care.includes("серьёзные разговоры"));
 });
 
 test("средние динамически пересчитываются по фактическим периодам", () => {
@@ -153,17 +163,69 @@ test("демо-набор создаёт три завершённых цикл�
   assert.equal(todayInfo.ovulationDate, "2026-12-10");
   assert.equal(todayInfo.nextPeriodStart, "2026-12-25");
 
-  const sexes = Object.values(logs).filter((log) => log.sex);
-  assert.equal(sexes.length, 7);
-  assert.equal(
-    sexes.filter((log) => log.protection === "protected").length,
-    4,
-  );
-  assert.equal(
-    sexes.filter((log) => log.protection === "unprotected").length,
-    3,
-  );
+  const totals = emptyIntimacy();
+  for (const log of Object.values(logs)) {
+    for (const option of INTIMACY_OPTIONS) {
+      totals[option.key] += log.intimacy[option.key];
+    }
+  }
+  assert.equal(totals.protected, 5);
+  assert.equal(totals.unprotected, 3);
+  assert.equal(totals.blowjob, 3);
+  assert.equal(totals.cunnilingus, 2);
+  assert.equal(intimacyTotal(totals), 13);
   assert.ok(Object.values(logs).some((log) => log.note));
+});
+
+test("старая схема sex/protection переносится в количества", () => {
+  const protectedLog = normalizeLog({
+    bleeding: "none",
+    sex: true,
+    protection: "protected",
+  });
+  assert.deepEqual(protectedLog.intimacy, {
+    protected: 1,
+    unprotected: 0,
+    blowjob: 0,
+    cunnilingus: 0,
+  });
+
+  const unknownLog = normalizeLog({
+    bleeding: "none",
+    sex: true,
+    protection: null,
+  });
+  assert.equal(unknownLog.intimacy.unprotected, 1);
+
+  const modernLog = normalizeLog({
+    bleeding: "none",
+    intimacy: {
+      protected: 2,
+      unprotected: 99,
+      blowjob: 1,
+      cunnilingus: "3",
+    },
+  });
+  assert.deepEqual(modernLog.intimacy, {
+    protected: 2,
+    unprotected: 50,
+    blowjob: 1,
+    cunnilingus: 3,
+  });
+
+  const model = buildCycleModel(
+    { lastPeriodStart: "2026-12-09", cycleLength: 28, periodLength: 5 },
+    {
+      "2026-12-09": {
+        bleeding: "none",
+        sex: true,
+        protection: "unprotected",
+      },
+    },
+    "2026-12-09",
+  );
+  assert.equal(getDayInfo(model, "2026-12-09").intimacy.unprotected, 1);
+  assert.equal(computeStats(model, "all", "2026-12-09").totalActs, 1);
 });
 
 test("статистика за период считает циклы, менструации и близость", () => {
@@ -178,10 +240,12 @@ test("статистика за период считает циклы, менс
   assert.equal(all.cyclesCount, 3);
   assert.equal(all.averageCycle, 28);
   assert.equal(all.averagePeriod, 4.5);
-  assert.equal(all.totalActs, 7);
-  assert.equal(all.protectedCount, 4);
+  assert.equal(all.totalActs, 13);
+  assert.equal(all.protectedCount, 5);
   assert.equal(all.unprotectedCount, 3);
-  assert.equal(all.perCycle, 2.3);
+  assert.equal(all.blowjobCount, 3);
+  assert.equal(all.cunnilingusCount, 2);
+  assert.equal(all.perCycle, 4.3);
 
   const threeMonths = computeStats(model, "3m", "2026-12-09");
   assert.equal(threeMonths.cyclesCount, 2);

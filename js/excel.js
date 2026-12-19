@@ -1,10 +1,11 @@
 /**
  * Excel-экспорт и импорт через SheetJS (глобальный XLSX с CDN).
  * Формат выгрузки: «Дата | Фаза цикла | Менструация/Интенсивность |
- * Секс | Защита | Заметки».
+ * Защищённый секс | Незащищённый секс | Минет | Куни | Заметки».
  */
 
 import {
+  clamp,
   addDays,
   formatDateRange,
   formatFullDate,
@@ -14,20 +15,27 @@ import {
   toISODate,
 } from "./utils.js";
 import {
+  INTIMACY_MAX,
+  INTIMACY_OPTIONS,
   PHASES,
   bleedingLabel,
+  emptyIntimacy,
   getCompletedCycles,
   getDayInfo,
   hasLogData,
+  intimacyTotal,
   normalizeLog,
+  normalizeIntimacy,
 } from "./cycle.js";
 
 const HEADERS = [
   "Дата",
   "Фаза цикла",
   "Менструация/Интенсивность",
-  "Секс",
-  "Защита",
+  "Защищённый секс",
+  "Незащищённый секс",
+  "Минет",
+  "Куни",
   "Заметки",
 ];
 
@@ -59,18 +67,15 @@ export function exportDiaryToExcel(model, login = "") {
   while (cursor <= today && guard < 20000) {
     const info = getDayInfo(model, cursor);
     const log = model.logs[cursor] || null;
+    const intimacy = log?.intimacy || emptyIntimacy();
     rows.push([
       cursor,
       PHASES[info.phaseKey]?.title || "—",
       bleedingLabel(log?.bleeding),
-      log?.sex ? "Да" : "Нет",
-      log?.sex
-        ? log.protection === "protected"
-          ? "Защищённый"
-          : log.protection === "unprotected"
-            ? "Незащищённый"
-            : "—"
-        : "—",
+      intimacy.protected || 0,
+      intimacy.unprotected || 0,
+      intimacy.blowjob || 0,
+      intimacy.cunnilingus || 0,
       log?.note || "",
     ]);
     cursor = addDays(cursor, 1);
@@ -83,17 +88,24 @@ export function exportDiaryToExcel(model, login = "") {
     { wch: 12 },
     { wch: 25 },
     { wch: 26 },
+    { wch: 17 },
+    { wch: 18 },
     { wch: 9 },
-    { wch: 16 },
+    { wch: 8 },
     { wch: 58 },
   ];
-  diarySheet["!autofilter"] = { ref: `A1:F${rows.length}` };
+  diarySheet["!autofilter"] = { ref: `A1:H${rows.length}` };
   XLSX.utils.book_append_sheet(workbook, diarySheet, "Дневник");
 
   const cycles = getCompletedCycles(model);
-  const sexCount = Object.values(model.logs).filter(
-    (log) => log.sex && hasLogData(log),
-  ).length;
+  const totals = emptyIntimacy();
+  for (const log of Object.values(model.logs)) {
+    const counts = normalizeIntimacy(log.intimacy);
+    for (const option of INTIMACY_OPTIONS) {
+      totals[option.key] += counts[option.key];
+    }
+  }
+  const sexCount = intimacyTotal(totals);
   const summary = [
     ["Параметр", "Значение"],
     ["Приложение", "В унисон"],
@@ -104,6 +116,10 @@ export function exportDiaryToExcel(model, login = "") {
     ["Средняя длительность менструации", `${model.averagePeriodLength} дн.`],
     ["Завершённых циклов", cycles.length],
     ["Отмечено половых актов", sexCount],
+    ["Защищённый секс", totals.protected],
+    ["Незащищённый секс", totals.unprotected],
+    ["Минет", totals.blowjob],
+    ["Куни", totals.cunnilingus],
     ["Всего дней с записями", Object.keys(model.logs).length],
   ];
   const summarySheet = XLSX.utils.aoa_to_sheet(summary);
@@ -214,6 +230,13 @@ function normalizeProtection(value) {
   return null;
 }
 
+function normalizeCount(value) {
+  const text = String(value ?? "").trim();
+  if (!text || text === "—" || text === "-") return 0;
+  const number = Number.parseInt(text.replace(",", "."), 10);
+  return Number.isFinite(number) ? clamp(number, 0, INTIMACY_MAX) : 0;
+}
+
 /**
  * Парсит .xlsx/.xls и возвращает подготовленные записи дневника.
  * @param {File} file
@@ -241,6 +264,7 @@ export async function parseDiaryExcel(file) {
   if (!rows.length) throw new Error("В таблице нет данных.");
 
   const firstRow = rows[0];
+  const headerKeys = Object.keys(firstRow).map(normalizeHeader);
   const dateHeader = Object.keys(firstRow).find((key) => {
     const normalized = normalizeHeader(key);
     return normalized === "дата" || normalized.startsWith("дата ");
@@ -250,6 +274,16 @@ export async function parseDiaryExcel(file) {
       "Не найден столбец «Дата». Используйте файл, созданный кнопкой «Экспорт в Excel».",
     );
   }
+
+  const hasIntimacyColumns =
+    headerKeys.some(
+      (key) => key.includes("защищ") && key.includes("секс"),
+    ) ||
+    headerKeys.some(
+      (key) => key.includes("незащищ") && key.includes("секс"),
+    ) ||
+    headerKeys.some((key) => key.includes("минет")) ||
+    headerKeys.some((key) => key.includes("куни"));
 
   const logs = {};
   let validRows = 0;
@@ -280,12 +314,40 @@ export async function parseDiaryExcel(file) {
           key.includes("кровотеч"),
       ),
     );
-    const sex = normalizeSex(
-      pickValue(row, (key) => key === "секс" || key.includes("полов")),
-    );
-    const protection = normalizeProtection(
-      pickValue(row, (key) => key.includes("защит")),
-    );
+    const intimacy = emptyIntimacy();
+    if (hasIntimacyColumns) {
+      intimacy.protected = normalizeCount(
+        pickValue(
+          row,
+          (key) =>
+            key.includes("защищ") &&
+            !key.includes("незащищ") &&
+            key.includes("секс"),
+        ),
+      );
+      intimacy.unprotected = normalizeCount(
+        pickValue(
+          row,
+          (key) => key.includes("незащищ") && key.includes("секс"),
+        ),
+      );
+      intimacy.blowjob = normalizeCount(
+        pickValue(row, (key) => key.includes("минет")),
+      );
+      intimacy.cunnilingus = normalizeCount(
+        pickValue(row, (key) => key.includes("куни")),
+      );
+    }
+    const sex = hasIntimacyColumns
+      ? false
+      : normalizeSex(
+          pickValue(row, (key) => key === "секс" || key.includes("полов")),
+        );
+    const protection = hasIntimacyColumns
+      ? null
+      : normalizeProtection(
+          pickValue(row, (key) => key === "защита" || key.includes("защит")),
+        );
     const noteValue = pickValue(
       row,
       (key) => key.includes("замет") || key.includes("коммент"),
@@ -294,6 +356,7 @@ export async function parseDiaryExcel(file) {
 
     const log = normalizeLog({
       bleeding,
+      intimacy: hasIntimacyColumns ? intimacy : undefined,
       sex,
       protection: sex ? protection : null,
       note,

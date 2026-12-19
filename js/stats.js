@@ -10,7 +10,13 @@ import {
   todayISO,
   toISODate,
 } from "./utils.js";
-import { getCompletedCycles } from "./cycle.js";
+import {
+  INTIMACY_OPTIONS,
+  emptyIntimacy,
+  getCompletedCycles,
+  intimacyTotal,
+  normalizeIntimacy,
+} from "./cycle.js";
 
 export const STATS_RANGES = [
   { value: "3m", label: "3 месяца", months: 3 },
@@ -66,20 +72,18 @@ export function computeStats(model, range = "3m", today = model.today || todayIS
   const measuredPeriod =
     periodLengths.length > 0 ? roundTo(mean(periodLengths), 1) : null;
 
-  const sexEntries = Object.entries(model.logs)
-    .filter(([date, log]) => inRange(date) && date <= today && log.sex)
-    .map(([date, log]) => ({ date, ...log }));
-
-  const protectedCount = sexEntries.filter(
-    (entry) => entry.protection === "protected",
-  ).length;
-  const unprotectedCount = sexEntries.filter(
-    (entry) => entry.protection === "unprotected",
-  ).length;
-  const unspecifiedCount = sexEntries.length - protectedCount - unprotectedCount;
+  const intimacyTotals = emptyIntimacy();
+  for (const [date, log] of Object.entries(model.logs)) {
+    if (!inRange(date) || date > today) continue;
+    const counts = normalizeIntimacy(log.intimacy);
+    for (const option of INTIMACY_OPTIONS) {
+      intimacyTotals[option.key] += counts[option.key];
+    }
+  }
+  const totalActs = intimacyTotal(intimacyTotals);
 
   const perCycle = cycles.length
-    ? roundTo(sexEntries.length / cycles.length, 1)
+    ? roundTo(totalActs / cycles.length, 1)
     : null;
 
   const noteCount = Object.entries(model.logs).filter(
@@ -101,12 +105,14 @@ export function computeStats(model, range = "3m", today = model.today || todayIS
     estimatedCycle: measuredCycle === null,
     estimatedPeriod: measuredPeriod === null,
     cyclesCount: cycles.length,
-    totalActs: sexEntries.length,
-    protectedCount,
-    unprotectedCount,
-    unspecifiedCount,
+    totalActs,
+    intimacyTotals,
+    protectedCount: intimacyTotals.protected,
+    unprotectedCount: intimacyTotals.unprotected,
+    blowjobCount: intimacyTotals.blowjob,
+    cunnilingusCount: intimacyTotals.cunnilingus,
     perCycle,
     noteCount,
-    hasAnyData: sexEntries.length > 0 || cycles.length > 0 || periods.length > 0,
+    hasAnyData: totalActs > 0 || cycles.length > 0 || periods.length > 0,
   };
 }

@@ -27,18 +27,22 @@
  *    второй объект с тем же именем — это вызовет SyntaxError, и приложение
  *    остановится на заставке.
  *
- *  НИЖЕ — ЗАМЕНИТЕ ВСЕ ЗНАЧЕНИЯ-ЗАГЛУШКИ НА СВОИ.
+ *  НИЖЕ — КОНФИГУРАЦИЯ ВАШЕГО ПРОЕКТА v-unison. Если будете использовать
+ *  другой проект Firebase, замените значения на свои.
  * ============================================================================
  */
 
 export const firebaseConfig = {
   apiKey: "AIzaSyABhZcGdhx-_DUHvP7nTT_lBnqmhCLoZJ8",
   authDomain: "v-unison.firebaseapp.com",
-  databaseURL: "https://v-unison-default-rtdb.asia-southeast1.firebasedatabase.app",
+  // Пример: "https://your-project-default-rtdb.europe-west1.firebasedatabase.app"
+  // или "https://your-project-default-rtdb.firebaseio.com"
+  databaseURL:
+    "https://v-unison-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "v-unison",
   storageBucket: "v-unison.firebasestorage.app",
   messagingSenderId: "942105630675",
-  appId: "1:942105630675:web:f6a9446fa8c71343098126"
+  appId: "1:942105630675:web:f6a9446fa8c71343098126",
 };
 
 /**

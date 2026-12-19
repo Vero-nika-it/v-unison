@@ -1138,7 +1138,7 @@ textarea {
   width: 100%;
   max-width: 1160px;
   margin: 0 auto;
-  padding: 30px 20px calc(118px + var(--safe-bottom));
+  padding: calc(26px + var(--safe-top)) 20px calc(118px + var(--safe-bottom));
 }
 
 .view {
@@ -1194,20 +1194,20 @@ textarea {
 
 .bottom-nav {
   position: fixed;
-  bottom: calc(10px + var(--safe-bottom));
-  left: 50%;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: min(400px, calc(100% - 24px));
-  padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  border-radius: 24px;
-  background: rgba(255, 252, 250, 0.82);
-  box-shadow: 0 18px 50px -20px rgba(80, 48, 60, 0.35);
-  backdrop-filter: blur(22px) saturate(1.2);
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  transform: translateX(-50%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  padding: 7px max(12px, calc((100% - 430px) / 2))
+    calc(7px + var(--safe-bottom));
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: #fffaf8;
+  box-shadow: 0 -18px 42px -28px rgba(80, 48, 60, 0.42);
 }
 
 .nav-item {
@@ -2902,6 +2902,13 @@ textarea {
   margin-top: 11px;
 }
 
+.phase-card__row--care {
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.38);
+}
+
 .phase-card__label {
   display: block;
   color: var(--phase-ink);
@@ -3070,6 +3077,78 @@ fieldset.form-section {
 
 .protection-block .segmented {
   max-width: none;
+}
+
+/* Половая жизнь: четыре вида с количеством раз */
+
+.intimacy-list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 253, 252, 0.68);
+}
+
+.intimacy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line);
+}
+
+.intimacy-row:last-child {
+  border-bottom: 0;
+}
+
+.intimacy-row__label {
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.stepper--compact {
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  width: 118px;
+  height: 40px;
+  flex: none;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.stepper--compact .stepper__button .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.stepper--compact input {
+  font-size: 0.95rem;
+}
+
+.intimacy-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.intimacy-total strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+  font-size: 0.74rem;
 }
 
 .textarea-meta {
@@ -3519,7 +3598,7 @@ body[data-screen="config"] .toast-region {
 
 @media (min-width: 960px) {
   .app-main {
-    padding-top: 38px;
+    padding-top: calc(38px + var(--safe-top));
   }
 
   .calendar-layout {
@@ -3530,7 +3609,7 @@ body[data-screen="config"] .toast-region {
 
   .calendar-side {
     position: sticky;
-    top: calc(84px + var(--safe-top));
+    top: calc(20px + var(--safe-top));
     gap: 14px;
   }
 
@@ -3633,7 +3712,8 @@ body[data-screen="config"] .toast-region {
   }
 
   .app-main {
-    padding: 22px 13px calc(112px + var(--safe-bottom));
+    padding: calc(18px + var(--safe-top)) 13px
+      calc(112px + var(--safe-bottom));
   }
 
   .view-heading {

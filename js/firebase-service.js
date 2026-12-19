@@ -185,8 +185,7 @@ function sanitizeLogForWrite(log) {
   if (!normalized) return null;
   return {
     bleeding: normalized.bleeding,
-    sex: normalized.sex,
-    protection: normalized.sex ? normalized.protection : null,
+    intimacy: normalized.intimacy,
     note: normalized.note,
     updatedAt: Date.now(),
   };

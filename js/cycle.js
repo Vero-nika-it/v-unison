@@ -25,10 +25,69 @@ export const BLEEDING_OPTIONS = [
   { value: "heavy", label: "Обильные", short: "Обильные" },
 ];
 
-export const PROTECTION_OPTIONS = [
-  { value: "protected", label: "Защищённый" },
-  { value: "unprotected", label: "Незащищённый" },
+export const INTIMACY_OPTIONS = [
+  {
+    key: "protected",
+    label: "Защищённый секс",
+    statsLabel: "защищ.",
+  },
+  {
+    key: "unprotected",
+    label: "Незащищённый секс",
+    statsLabel: "незащищ.",
+  },
+  {
+    key: "blowjob",
+    label: "Минет",
+    statsLabel: "минет",
+  },
+  {
+    key: "cunnilingus",
+    label: "Куни",
+    statsLabel: "куни",
+  },
 ];
+
+export const INTIMACY_MAX = 50;
+
+export function emptyIntimacy() {
+  return {
+    protected: 0,
+    unprotected: 0,
+    blowjob: 0,
+    cunnilingus: 0,
+  };
+}
+
+/** Нормализует количества отметок близости: целые числа от 0 до INTIMACY_MAX. */
+export function normalizeIntimacy(raw) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const result = emptyIntimacy();
+  for (const option of INTIMACY_OPTIONS) {
+    result[option.key] = clamp(
+      Number.parseInt(source[option.key], 10) || 0,
+      0,
+      INTIMACY_MAX,
+    );
+  }
+  return result;
+}
+
+export function intimacyTotal(intimacy) {
+  if (!intimacy || typeof intimacy !== "object") return 0;
+  return INTIMACY_OPTIONS.reduce(
+    (sum, option) => sum + (Number(intimacy[option.key]) || 0),
+    0,
+  );
+}
+
+/** Текст для aria-label и подсказок: «Защищённый секс — 2, Минет — 1». */
+export function intimacySummary(intimacy) {
+  if (!intimacy || typeof intimacy !== "object") return "";
+  return INTIMACY_OPTIONS.filter((option) => Number(intimacy[option.key]) > 0)
+    .map((option) => `${option.label} — ${intimacy[option.key]}`)
+    .join(", ");
+}
 
 export const PHASES = {
   menstrual: {
@@ -40,7 +99,8 @@ export const PHASES = {
     state:
       "Чаще хочется замедлиться, отдохнуть и побыть в покое. Возможны усталость, сонливость, перепады настроения.",
     recommendations:
-      "Снизьте темп, больше спите и давайте себе время на отдых. Выбирайте мягкое движение (растяжку, спокойную прогулку), тепло и продукты, богатые железом, витамином С и магнием.",
+      "Снизьте темп, больше спите и давайте себе время на отдых. Выбирайте мягкое движение (растяжку, спокойную прогулку), тепло и продукты, богатые железом, витамином С и магнием, меньше алкоголя и избытка кофеина.",
+    care: "Прогулка, тишина, тёплый чай, помощь по дому, отдых.",
   },
   follicular: {
     key: "follicular",
@@ -49,9 +109,10 @@ export const PHASES = {
     shortTitle: "Фолликулярная",
     color: "mint",
     state:
-      "Эмоциональный фон обычно выравнивается, появляется больше энергии, оптимизма и желания действовать.",
+      "Эмоциональный фон обычно выравнивается, появляется больше энергии, оптимизма и желания действовать, пробовать новое.",
     recommendations:
       "Отличное время для сложных задач, обучения, новых проектов и активных тренировок. Поддерживайте рацион белком, сложными углеводами и продуктами с витаминами группы В.",
+    care: "Свидание, кафе, романтический ужин дома, легкий завтрак в постель.",
   },
   ovulation: {
     key: "ovulation",
@@ -63,6 +124,7 @@ export const PHASES = {
       "У многих в эти дни пик бодрости, энергии, уверенности в себе, общительности и либидо. Сразу после овуляции из-за спада эстрогена у части женщин бывает короткая эмоциональная чувствительность.",
     recommendations:
       "Используйте высокий тонус для важных встреч, переговоров, выступлений и соцактивности. При этом не перегружайте график на всю оставшуюся неделю вперёд — впереди постепенный спад сил.",
+    care: "Свидание, массаж.",
   },
   earlyLuteal: {
     key: "earlyLuteal",
@@ -74,6 +136,7 @@ export const PHASES = {
       "Может быть сонливость и желание притормозить. У некоторых после овуляции возможны краткие колебания настроения из-за смены гормонального фона.",
     recommendations:
       "Переходите от рывков к планомерному завершению текущих дел в спокойном ритме, добавляйте больше спокойных практик (йога, прогулки) и следите за режимом сна.",
+    care: "Прогулка, внимание на полноценный сон.",
   },
   lateLuteal: {
     key: "lateLuteal",
@@ -85,6 +148,7 @@ export const PHASES = {
       "Могут появляться раздражительность, тревожность, плаксивость, утомляемость, тяга к сладкому или повышенная чувствительность к шуму и нагрузкам.",
     recommendations:
       "Уменьшите лишнюю нагрузку, ешьте чаще и небольшими порциями, делайте ставку на сложные углеводы, овощи и достаточное количество сна. Ограничьте алкоголь, избыток соли и крепкий кофеин, они усиливают тревожность и отёки.",
+    care: "Стабильность и предсказуемость, тишина, помощь по дому, отдых, побыть рядом, отложить серьёзные разговоры и дела.",
   },
 };
 
@@ -108,12 +172,6 @@ export function bleedingLabel(value) {
   return (
     BLEEDING_OPTIONS.find((item) => item.value === value)?.label || "Нет"
   );
-}
-
-export function protectionLabel(value) {
-  if (value === "protected") return "Защищённый";
-  if (value === "unprotected") return "Незащищённый";
-  return "—";
 }
 
 export function phaseTitle(key) {
@@ -154,10 +212,24 @@ export function normalizeLog(raw) {
   const bleeding = BLEEDING_OPTIONS.some((item) => item.value === raw.bleeding)
     ? raw.bleeding
     : "none";
-  const sex = raw.sex === true;
-  let protection = null;
-  if (sex && PROTECTION_OPTIONS.some((item) => item.value === raw.protection)) {
-    protection = raw.protection;
+  let intimacy;
+  if (
+    raw.intimacy &&
+    typeof raw.intimacy === "object" &&
+    !Array.isArray(raw.intimacy)
+  ) {
+    intimacy = normalizeIntimacy(raw.intimacy);
+  } else {
+    // Совместимость со старой схемой: sex: true + protection.
+    intimacy = emptyIntimacy();
+    if (raw.sex === true) {
+      if (raw.protection === "protected") {
+        intimacy.protected = 1;
+      } else {
+        // Старая запись без уточнения защиты считается незащищённой.
+        intimacy.unprotected = 1;
+      }
+    }
   }
   const note =
     typeof raw.note === "string" ? raw.note.slice(0, 500).trim() : "";
@@ -165,14 +237,14 @@ export function normalizeLog(raw) {
     ? Number(raw.updatedAt)
     : 0;
 
-  return { bleeding, sex, protection, note, updatedAt };
+  return { bleeding, intimacy, note, updatedAt };
 }
 
 export function hasLogData(log) {
   if (!log) return false;
   return (
     (log.bleeding && log.bleeding !== "none") ||
-    log.sex === true ||
+    intimacyTotal(log.intimacy) > 0 ||
     Boolean(String(log.note || "").trim())
   );
 }
@@ -460,6 +532,7 @@ export function getDayInfo(model, date) {
     cycleDay <= fertileEndDay;
   const isOvulation = !isMenstrual && cycleDay === ovDay;
   const isPredictedPeriod = !isActualPeriod && isMenstrual;
+  const intimacy = log ? normalizeIntimacy(log.intimacy) : emptyIntimacy();
 
   return {
     date,
@@ -483,7 +556,8 @@ export function getDayInfo(model, date) {
     isFertile,
     isOvulation,
     log,
-    sex: Boolean(log?.sex),
+    intimacy,
+    hasIntimacy: intimacyTotal(intimacy) > 0,
     note: log?.note || "",
   };
 }
